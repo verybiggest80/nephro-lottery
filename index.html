@@ -1,0 +1,550 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><title>腎臟科旺年會抽獎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* Layout: sticky header with live attendance counts + 4 tabs; the draw tab is a dark lacquer stage meant for the projector. */
+:root{
+  --bg:#f6f4f4; --surface:#ffffff; --ink:#1f1719; --muted:#6c6164; --line:#e3dadb;
+  --accent:#b3122e; --accent-ink:#ffffff; --accent-soft:#f8e4e7;
+  --gold:#b8862a; --ok:#1d7a4c; --ok-soft:#e1f2e9; --warn:#a4570e; --warn-soft:#fbeedd;
+  --stage:#140c0e; --stage-2:#2a1015; --stage-ink:#f6ead6; --stage-gold:#e9bd5b; --stage-muted:#b39a8f;
+  --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141012; --surface:#1e191b; --ink:#f1e9ea; --muted:#a99ea1; --line:#342b2e;
+  --accent:#e2465d; --accent-ink:#ffffff; --accent-soft:#3a1a20;
+  --gold:#e2b955; --ok:#4fc28a; --ok-soft:#173326; --warn:#f0a457; --warn-soft:#3a2614; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141012; --surface:#1e191b; --ink:#f1e9ea; --muted:#a99ea1; --line:#342b2e;
+  --accent:#e2465d; --accent-ink:#ffffff; --accent-soft:#3a1a20;
+  --gold:#e2b955; --ok:#4fc28a; --ok-soft:#173326; --warn:#f0a457; --warn-soft:#3a2614; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--f-display);font-weight:900;font-size:22px;letter-spacing:.04em}
+.brand h1 span{color:var(--accent)}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:500}
+.stats{display:flex;gap:18px;margin-left:auto;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:20px;color:var(--ink);line-height:1.1}
+.stats .pool b{color:var(--accent)}
+nav.tabs{width:100%;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;color:var(--muted);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+main{max-width:1200px;margin:0 auto;padding-inline:16px;padding-block:20px 60px}
+section[hidden]{display:none}
+h2{font-size:18px;margin:0 0 4px;text-wrap:balance}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--accent)}
+.btn.armed{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{opacity:.7;margin-left:4px}
+
+/* check-in */
+.ci-bar{display:grid;gap:12px;margin-bottom:16px}
+.search{width:100%;font-size:20px;padding:12px 16px;border-radius:var(--r);border:2px solid var(--line);background:var(--surface)}
+.search:focus{border-color:var(--accent);outline:none}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.p{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 12px;min-width:0;position:relative}
+.p .nm{font-size:17px;font-weight:700}
+.p .meta{font-size:12px;color:var(--muted)}
+.p .st{font-size:12px;font-weight:700;color:var(--muted)}
+.p.in{background:var(--ok-soft);border-color:var(--ok)}
+.p.in .st{color:var(--ok)}
+.p.away{background:var(--warn-soft);border-color:var(--warn)}
+.p.away .st{color:var(--warn)}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.rolestat{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-bottom:14px;font-size:13px}
+.rolestat div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;gap:6px}
+
+/* stage */
+.stage{position:relative;border-radius:16px;overflow:hidden;color:var(--stage-ink);
+  background:radial-gradient(120% 90% at 50% 0%,var(--stage-2),var(--stage) 70%);padding:24px 20px 28px;min-height:420px;display:flex;flex-direction:column;gap:18px}
+.stage:fullscreen{border-radius:0;padding:4vh 4vw;justify-content:center}
+.stage-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.round{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,4vw,48px);letter-spacing:.08em;color:var(--stage-gold)}
+.round small{font-family:var(--f-body);font-weight:500;font-size:15px;color:var(--stage-muted);letter-spacing:0;margin-left:10px}
+.pooltxt{color:var(--stage-muted);font-size:14px}
+.pooltxt b{color:var(--stage-ink);font-size:18px}
+.slots{flex:1;display:grid;gap:14px;align-content:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.slots.one{grid-template-columns:1fr}
+.slot{border:1px solid rgba(233,189,91,.35);border-radius:14px;padding:18px 14px;text-align:center;background:rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.slot .sn{font-family:var(--f-display);font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1.15;letter-spacing:.06em;word-break:break-all}
+.slots.one .slot .sn{font-size:clamp(56px,11vw,150px)}
+.slot .sr{color:var(--stage-muted);font-size:14px}
+.slot.rolling .sn{color:var(--stage-muted)}
+.slot.done{border-color:var(--stage-gold);box-shadow:0 0 0 1px var(--stage-gold) inset,0 0 40px rgba(233,189,91,.18)}
+.slot.done .sn{color:var(--stage-gold)}
+.slot.done{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(1.08);box-shadow:0 0 0 2px var(--stage-gold) inset,0 0 90px rgba(233,189,91,.55)}100%{transform:scale(1)}}
+.slot.near .sn{color:var(--stage-ink);text-shadow:0 0 24px rgba(233,189,91,.45)}
+.slot.near{border-color:rgba(233,189,91,.7)}
+.go.home{background:transparent;color:var(--stage-gold);border:1px solid var(--stage-gold);box-shadow:none;font-size:17px;padding:12px 26px}
+.go.stop{background:linear-gradient(180deg,#ff6b7f,#c8344b);color:#fff}
+.slot .reb{margin-top:6px;border:1px solid rgba(246,234,214,.3);background:transparent;color:var(--stage-muted);border-radius:99px;padding:4px 12px;font-size:13px}
+.slot .reb:hover{color:var(--stage-ink);border-color:var(--stage-ink)}
+.slot .reb.armed{background:#c8344b;border-color:#c8344b;color:#fff}
+.slot .gone{font-size:12px;color:var(--stage-muted);text-decoration:line-through}
+.idle{flex:1;display:grid;place-items:center;text-align:center;color:var(--stage-muted)}
+.idle .big{font-family:var(--f-display);font-size:clamp(40px,7vw,96px);font-weight:900;color:var(--stage-gold);letter-spacing:.12em;line-height:1.2}
+.stage-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.stage .sbtn{border:1px solid rgba(246,234,214,.35);background:transparent;color:var(--stage-ink);border-radius:8px;padding:8px 14px}
+.go{border:0;border-radius:99px;padding:14px 40px;font-size:20px;font-weight:700;letter-spacing:.1em;background:linear-gradient(180deg,#f3cf74,#c9962f);color:#2a1406;box-shadow:0 6px 24px rgba(233,189,91,.25)}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.controls{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px;align-content:start}
+.card h3{margin:0;font-size:14px;color:var(--muted);font-weight:500;letter-spacing:.04em}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:20px}
+.stepper input{width:70px;height:40px;text-align:center;font-size:20px;font-weight:700;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.switch{display:flex;gap:8px;align-items:center}
+.switch input{width:18px;height:18px;accent-color:var(--accent)}
+.card.music{grid-column:1/-1}
+.mlist{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.ml b{display:block;font-weight:700}
+.ml small{color:var(--muted);font-size:12px}
+.mf{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+.mf.set{color:var(--ink);font-weight:500}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap}
+.btn.sm{padding:5px 10px;font-size:13px}
+label.btn{display:inline-flex;align-items:center}
+.vol{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.vol input{flex:1;max-width:320px;accent-color:var(--accent)}
+@media (max-width:640px){.mrow{grid-template-columns:1fr}}
+
+/* records */
+.rounds{display:grid;gap:12px}
+.rd{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.rd-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}
+.rd-h b{font-family:var(--f-display);font-size:18px;color:var(--accent)}
+.rd-h span{color:var(--muted);font-size:13px}
+.wl{display:flex;flex-wrap:wrap;gap:6px}
+.w{border-radius:8px;background:var(--accent-soft);padding:4px 10px;font-size:14px}
+.w s{color:var(--muted);margin-right:4px}
+.w small{color:var(--muted)}
+
+/* setup */
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 14px;font-size:14px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:500;z-index:50;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:640px){.stats{margin-left:0}.stats b{font-size:17px}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><h1>腎臟科<span>旺年會</span>抽獎</h1><span class="badge" id="testBadge" hidden>測試名單</span></div>
+    <div class="stats">
+      <div>名單<b class="num" id="stTotal">0</b></div>
+      <div>已報到<b class="num" id="stIn">0</b></div>
+      <div class="pool">可抽獎<b class="num" id="stPool">0</b></div>
+      <div>已中獎<b class="num" id="stWon">0</b></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="checkin" aria-selected="true">報到</button>
+      <button role="tab" data-tab="draw" aria-selected="false">抽獎</button>
+      <button role="tab" data-tab="records" aria-selected="false">中獎紀錄</button>
+      <button role="tab" data-tab="setup" aria-selected="false">名單設定</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- 報到 -->
+<section id="tab-checkin">
+  <div class="ci-bar">
+    <input id="q" class="search" type="search" placeholder="輸入姓名或員編，按 Enter 報到" autocomplete="off">
+    <div class="row" style="justify-content:space-between">
+      <div class="chips" id="ciStatus"></div>
+      <div class="chips" id="ciRoles"></div>
+    </div>
+  </div>
+  <div class="rolestat" id="roleStat"></div>
+  <div class="people" id="people"></div>
+</section>
+
+<!-- 抽獎 -->
+<section id="tab-draw" hidden>
+  <div class="stage" id="stage">
+    <div class="stage-head">
+      <div class="round" id="roundLbl">第 1 輪</div>
+      <div class="pooltxt">本輪可抽 <b class="num" id="poolNow">0</b> 人</div>
+    </div>
+    <div id="stageBody" class="idle"><div><div class="big">旺年好運</div><p>設定人數後按「開始抽獎」或空白鍵</p></div></div>
+    <div class="stage-foot">
+      <div class="row"><button class="sbtn" id="fsBtn">全螢幕</button><button class="sbtn" id="sndBtn">聲音：開</button><button class="sbtn" id="bgmBtn">背景音樂：播放</button></div>
+      <div class="row"><button class="go" id="goBtn">開始抽獎</button><button class="go" id="nextBtn" hidden>抽下一位</button></div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="card">
+      <h3>本輪抽出人數</h3>
+      <div class="stepper"><button id="minus" aria-label="減少">−</button><input id="count" class="num" type="number" min="1" max="50" value="1"><button id="plus" aria-label="增加">＋</button></div>
+      <h3>滾動時間</h3>
+      <div class="chips" id="durChips"></div>
+      <p class="hint">「手動控制」：名字會一直轉，主持人按「停止！」或空白鍵後約 1 秒揭曉。</p>
+    </div>
+    <div class="card">
+      <h3>抽獎資格（職類）</h3>
+      <div class="chips" id="drawRoles"></div>
+      <p class="hint">未選任何職類時，全部職類皆可抽。</p>
+    </div>
+    <div class="card">
+      <h3>規則</h3>
+      <label class="switch"><input type="checkbox" id="noRepeat" checked> 已中獎者不再抽</label>
+      <p class="hint">抽中的人不在場時，按名字下方的「不在場，重抽」，該人會移出抽獎池並立即補抽一位。</p>
+    </div>
+    <div class="card music">
+      <h3>抽獎音樂</h3>
+      <div class="mlist" id="mlist"></div>
+      <label class="vol" for="vol">音量 <input type="range" id="vol" min="0" max="100" step="5"> <span class="num" id="volTxt"></span></label>
+      <p class="hint">支援 mp3、m4a、wav 等音訊檔。選好的音樂會存在這台電腦的瀏覽器，重新整理後仍在。沒選檔案時使用內建鼓聲與號角。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 紀錄 -->
+<section id="tab-records" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <div><h2>中獎紀錄</h2><p class="hint" id="recSum"></p></div>
+    <div class="row">
+      <button class="btn" id="copyBtn">複製到剪貼簿</button>
+      <button class="btn" id="csvBtn">匯出 Excel (CSV)</button>
+      <button class="btn danger" id="undoBtn" data-confirm="確定刪除最後一輪？">復原上一輪</button>
+    </div>
+  </div>
+  <div class="rounds" id="rounds"></div>
+</section>
+
+<!-- 名單設定 -->
+<section id="tab-setup" hidden>
+  <div style="display:grid;gap:18px;max-width:820px">
+    <div class="notice" id="testNotice" hidden>目前使用的是 120 人<strong>虛構測試名單</strong>，並已模擬部分人員報到，方便直接試抽。正式使用前，請貼上真實名單並按「套用名單」。</div>
+    <div class="card">
+      <h3>貼上名單</h3>
+      <p class="hint">可直接從 Excel 複製三欄貼上：<b>員編、姓名、職類</b>（一人一行）。也接受只有「姓名、職類」或只有「姓名」。第一行若是標題會自動略過。</p>
+      <textarea id="paste" placeholder="100266	游振宇	主治醫師&#10;100707	顏信宏	主治醫師"></textarea>
+      <div class="row"><button class="btn primary" id="applyBtn" data-confirm="會清除所有報到與中獎紀錄，確定？">套用名單</button><span class="hint" id="pastePrev"></span></div>
+    </div>
+    <div class="card">
+      <h3>測試工具</h3>
+      <div class="row">
+        <button class="btn" id="loadTest" data-confirm="會清除目前名單與紀錄，確定？">載入測試名單</button>
+        <button class="btn" id="randIn">隨機報到 85%</button>
+        <button class="btn" id="clearIn" data-confirm="確定清除所有報到？">清除所有報到</button>
+        <button class="btn danger" id="clearRec" data-confirm="確定清除所有中獎紀錄？">清除中獎紀錄</button>
+      </div>
+      <p class="hint">報到與中獎紀錄會自動存在這台電腦的瀏覽器裡，重新整理不會消失。當天請用同一台電腦、同一個瀏覽器操作。</p>
+    </div>
+    <div class="card">
+      <h3>匯出報到名單</h3>
+      <div class="row"><button class="btn" id="csvIn">匯出報到名單 (CSV)</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const TEST = [["100266", "游振宇", "主治醫師"], ["100707", "顏信宏", "主治醫師"], ["100852", "張世豪", "主治醫師"], ["101721", "王承恩", "主治醫師"], ["101763", "何瑋婷", "主治醫師"], ["102269", "林慧敏", "主治醫師"], ["102303", "劉芷瑄", "主治醫師"], ["103303", "趙俊傑", "主治醫師"], ["105101", "邱承恩", "主治醫師"], ["105390", "黃冠廷", "主治醫師"], ["105976", "陳芷瑄", "主治醫師"], ["106043", "柯翊婷", "主治醫師"], ["106525", "何惠如", "住院醫師"], ["106547", "林淑芬", "住院醫師"], ["106822", "賴宛蓉", "住院醫師"], ["106826", "羅宥辰", "住院醫師"], ["107357", "楊姿穎", "住院醫師"], ["107731", "顏芷瑄", "住院醫師"], ["107906", "黃昱廷", "住院醫師"], ["108096", "林皓宇", "住院醫師"], ["108554", "施嘉玲", "住院醫師"], ["109333", "張瑋婷", "住院醫師"], ["109433", "賴玉琪", "住院醫師"], ["109920", "林威廷", "住院醫師"], ["112096", "盧文彬", "住院醫師"], ["113196", "許郁婷", "住院醫師"], ["113373", "簡筱涵", "住院醫師"], ["113877", "簡郁婷", "住院醫師"], ["114733", "陳冠宇", "專科護理師"], ["114814", "王志明", "專科護理師"], ["115102", "陳惠如", "專科護理師"], ["115824", "廖玉琪", "專科護理師"], ["116549", "羅雅婷", "專科護理師"], ["116583", "陳振宇", "專科護理師"], ["117050", "李文彬", "專科護理師"], ["117062", "劉慧敏", "專科護理師"], ["117146", "林立偉", "病房護理師"], ["117731", "洪書豪", "病房護理師"], ["118924", "林昱廷", "病房護理師"], ["118948", "鄭育誠", "病房護理師"], ["119109", "陳怡君", "病房護理師"], ["119244", "郭婕妤", "病房護理師"], ["119392", "蘇心怡", "病房護理師"], ["120260", "廖柏翰", "病房護理師"], ["120350", "趙家豪", "病房護理師"], ["120693", "劉素貞", "病房護理師"], ["120852", "曾振宇", "病房護理師"], ["121037", "蘇柏宇", "病房護理師"], ["122408", "陳信宏", "病房護理師"], ["122884", "鄭威廷", "病房護理師"], ["123472", "施珮甄", "病房護理師"], ["123688", "柯婉婷", "病房護理師"], ["123925", "王育誠", "病房護理師"], ["124272", "鄭宥辰", "病房護理師"], ["124764", "陳文彬", "病房護理師"], ["126132", "林柏翰", "病房護理師"], ["126193", "戴映彤", "病房護理師"], ["126234", "吳立偉", "病房護理師"], ["126442", "林筱涵", "病房護理師"], ["126450", "楊宗翰", "病房護理師"], ["127622", "鄭筱涵", "病房護理師"], ["127665", "潘映彤", "病房護理師"], ["127770", "陳品妤", "病房護理師"], ["127981", "黃俊傑", "病房護理師"], ["128003", "施信宏", "病房護理師"], ["128241", "李芷瑄", "病房護理師"], ["128481", "高若琳", "病房護理師"], ["128557", "游柏翰", "病房護理師"], ["128834", "翁惠如", "病房護理師"], ["129007", "游惠如", "病房護理師"], ["129568", "洪宛蓉", "病房護理師"], ["129782", "潘品妤", "病房護理師"], ["130036", "陳珮瑜", "透析室護理師"], ["130079", "張素貞", "透析室護理師"], ["130092", "洪品妤", "透析室護理師"], ["130130", "張心怡", "透析室護理師"], ["130316", "張育誠", "透析室護理師"], ["130682", "林婕妤", "透析室護理師"], ["130862", "莊柏翰", "透析室護理師"], ["130904", "廖冠宇", "透析室護理師"], ["131484", "許佩珊", "透析室護理師"], ["131504", "郭志明", "透析室護理師"], ["131695", "張淑芬", "透析室護理師"], ["131922", "林宜庭", "透析室護理師"], ["132181", "陳瑋婷", "透析室護理師"], ["132231", "胡珮甄", "透析室護理師"], ["132271", "羅瑋婷", "透析室護理師"], ["132280", "翁家豪", "透析室護理師"], ["132681", "陳雅婷", "透析室護理師"], ["132766", "張冠宇", "透析室護理師"], ["132992", "陳怡君", "透析室護理師"], ["133032", "孫若琳", "透析室護理師"], ["133284", "李凱翔", "透析室護理師"], ["133606", "蔡明哲", "透析室護理師"], ["133642", "廖冠廷", "透析室護理師"], ["133716", "陳靜宜", "透析室護理師"], ["133758", "李品妤", "透析室護理師"], ["133862", "郭育誠", "透析室護理師"], ["134046", "孫柏宇", "透析室護理師"], ["134368", "林雅雯", "透析室護理師"], ["134389", "詹婕妤", "透析室護理師"], ["134483", "魏宜庭", "透析室護理師"], ["135362", "王映彤", "個案管理師"], ["135858", "李瑞芬", "個案管理師"], ["136001", "陳亭妤", "個案管理師"], ["136023", "李姿穎", "個案管理師"], ["136436", "翁書豪", "個案管理師"], ["136574", "梁文彬", "個案管理師"], ["136633", "蕭淑芬", "透析技術員"], ["136658", "郭雅婷", "透析技術員"], ["136786", "謝美玲", "透析技術員"], ["137062", "林家豪", "透析技術員"], ["137623", "莊宗翰", "透析技術員"], ["137817", "林宗翰", "行政助理"], ["137942", "林佳穎", "行政助理"], ["138485", "鄭皓宇", "行政助理"], ["138538", "廖信宏", "行政助理"], ["139242", "洪惠如", "行政助理"], ["139432", "吳郁婷", "行政助理"], ["139489", "黃瑋婷", "行政助理"]];
+const KEY = "nephro-lottery-v1";
+let S;
+function fresh(people, isTest){return {people, isTest:!!isTest, checked:{}, absent:{}, rounds:[], ui:{count:1, roles:[], noRepeat:true, sound:true}}}
+function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(KEY); if(t){const o=JSON.parse(t); if(o&&Array.isArray(o.people)) return o}}catch(e){} return null}
+function testState(){const s=fresh(TEST.map(([id,name,role])=>({id,name,role})), true);
+  s.people.forEach((p,i)=>{ if(rnd(100)<85) s.checked[p.id]=Date.now() }); return s}
+
+/* fair randomness */
+function rnd(n){const a=new Uint32Array(1), lim=Math.floor(0x100000000/n)*n; do{crypto.getRandomValues(a)}while(a[0]>=lim); return a[0]%n}
+function shuffle(arr){const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]} return a}
+
+S = load() || testState(); save();
+const byId = () => Object.fromEntries(S.people.map(p=>[p.id,p]));
+const roles = () => [...new Set(S.people.map(p=>p.role).filter(Boolean))];
+function winnersSet(){const w=new Set(); S.rounds.forEach(r=>r.slots.forEach(s=>w.add(s.id))); return w}
+function pool(extraExclude){
+  const w = S.ui.noRepeat ? winnersSet() : new Set(); const rs=S.ui.roles;
+  return S.people.filter(p=>S.checked[p.id] && !S.absent[p.id] && !w.has(p.id) && (!rs.length || rs.includes(p.role)) && !(extraExclude&&extraExclude.has(p.id)));
+}
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let toastT; function toast(m){const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,1800)}
+
+/* two-step confirm for risky buttons */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-confirm]"); if(!b) return;
+  if(b.dataset.armed!=="1"){e.stopImmediatePropagation(); b.dataset.armed="1"; b.dataset.orig=b.textContent; b.textContent=b.dataset.confirm; b.classList.add("armed");
+    setTimeout(()=>{if(b.dataset.armed==="1"){b.dataset.armed=""; b.textContent=b.dataset.orig; b.classList.remove("armed")}},3500); return}
+  b.dataset.armed=""; b.textContent=b.dataset.orig; b.classList.remove("armed");
+},true);
+
+/* tabs */
+let tab="checkin";
+function setTab(t){tab=t; document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
+  document.querySelectorAll("main>section").forEach(s=>s.hidden = s.id!=="tab-"+t); render(); if(t==="checkin") $("#q").focus()}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+/* header */
+function renderStats(){
+  $("#stTotal").textContent=S.people.length;
+  $("#stIn").textContent=S.people.filter(p=>S.checked[p.id]&&!S.absent[p.id]).length;
+  $("#stPool").textContent=pool().length;
+  $("#stWon").textContent=winnersSet().size;
+  $("#testBadge").hidden=!S.isTest; $("#testNotice").hidden=!S.isTest;
+}
+
+/* check-in */
+let ciStatus="all", ciRole="";
+function status(p){return S.absent[p.id]?"away":S.checked[p.id]?"in":"out"}
+function renderCheckin(){
+  const st=[["all","全部"],["out","未報到"],["in","已報到"],["away","不在場"]];
+  const cnt={all:S.people.length,out:0,in:0,away:0}; S.people.forEach(p=>cnt[status(p)]++);
+  $("#ciStatus").innerHTML=st.map(([k,l])=>`<button class="chip" data-st="${k}" aria-pressed="${ciStatus===k}">${l}<small class="num">${cnt[k]}</small></button>`).join("");
+  $("#ciRoles").innerHTML=[["","全部職類"],...roles().map(r=>[r,r])].map(([k,l])=>`<button class="chip" data-role="${esc(k)}" aria-pressed="${ciRole===k}">${esc(l)}</button>`).join("");
+  $("#roleStat").innerHTML=roles().map(r=>{const ps=S.people.filter(p=>p.role===r); const n=ps.filter(p=>status(p)==="in").length; return `<div><span>${esc(r)}</span><span class="num">${n} / ${ps.length}</span></div>`}).join("");
+  const q=$("#q").value.trim().toLowerCase();
+  const list=matches(q).filter(p=>(ciStatus==="all"||status(p)===ciStatus)&&(!ciRole||p.role===ciRole));
+  $("#people").innerHTML = list.length ? list.map(p=>{const s=status(p);
+    return `<button class="p ${s}" data-id="${esc(p.id)}"><span class="nm">${esc(p.name)}</span><span class="meta">${esc(p.role)}${p.id&&!p.id.startsWith("_")?" · "+esc(p.id):""}</span><span class="st">${s==="in"?"已報到":s==="away"?"不在場（點擊恢復）":"未報到"}</span></button>`}).join("")
+    : `<div class="empty">沒有符合的人。${q?"請確認姓名或員編。":""}</div>`;
+}
+function matches(q){return q?S.people.filter(p=>p.name.toLowerCase().includes(q)||String(p.id).toLowerCase().includes(q)):S.people}
+$("#ciStatus").onclick=e=>{const b=e.target.closest("[data-st]"); if(b){ciStatus=b.dataset.st; renderCheckin()}};
+$("#ciRoles").onclick=e=>{const b=e.target.closest("[data-role]"); if(b){ciRole=b.dataset.role; renderCheckin()}};
+$("#q").oninput=renderCheckin;
+$("#q").onkeydown=e=>{ if(e.key!=="Enter") return; const q=e.target.value.trim().toLowerCase(); if(!q) return;
+  const m=matches(q); const exact=m.filter(p=>p.name.toLowerCase()===q||String(p.id).toLowerCase()===q); const pick=exact.length===1?exact:m;
+  if(pick.length===1){checkIn(pick[0],true); e.target.value=""; renderCheckin()} else toast(pick.length?`有 ${pick.length} 位符合，請點選`:"找不到這個人")};
+$("#people").onclick=e=>{const b=e.target.closest(".p"); if(!b) return; const p=byId()[b.dataset.id]; const s=status(p);
+  if(s==="away"){delete S.absent[p.id]; S.checked[p.id]=Date.now(); toast(`已恢復：${p.name}`)}
+  else if(s==="in"){delete S.checked[p.id]; toast(`已取消報到：${p.name}`)}
+  else checkIn(p); save(); render()};
+function checkIn(p,quiet){S.checked[p.id]=Date.now(); delete S.absent[p.id]; save(); toast(`已報到：${p.name}（${p.role}）`); renderStats()}
+
+/* draw */
+let busy=false, live=null; // live = index of round on stage
+let ctl=null; // current spin: {stopT: when deceleration starts (null = waiting for 停止), D: deceleration ms, gap: stagger between slots}
+const MODES={short:{t:3000,D:800,l:"3 秒"},mid:{t:6000,D:1000,l:"6 秒"},manual:{t:null,D:1000,l:"手動控制"}};
+const durMode=()=>MODES[S.ui.dur]?S.ui.dur:"mid";
+// The host picks the length on purpose, so the OS "reduce motion" setting does not shorten it.
+function plan(total){const m=MODES[durMode()];
+  const D=m.D, gap=total>1?Math.min(400,1600/total):0;
+  const stopT = m.t==null ? null : performance.now()+Math.max(500, m.t-D-gap*(total-1));
+  ctl={stopT,D,gap}; renderDraw()}
+function renderDraw(){
+  $("#count").value=S.ui.count; $("#noRepeat").checked=S.ui.noRepeat;
+  $("#drawRoles").innerHTML=roles().map(r=>`<button class="chip" data-role="${esc(r)}" aria-pressed="${S.ui.roles.includes(r)}">${esc(r)}</button>`).join("");
+  $("#sndBtn").textContent="聲音："+(S.ui.sound?"開":"關"); $("#bgmBtn").textContent="背景音樂："+(bgmOn?"暫停":"播放"); renderMusic();
+  const n=pool().length; $("#poolNow").textContent=n;
+  $("#roundLbl").innerHTML = live!=null ? `第 ${live+1} 輪` : `第 ${S.rounds.length+1} 輪<small>${S.ui.roles.length?esc(S.ui.roles.join("、")):"全部職類"}</small>`;
+  const waiting = ctl && ctl.stopT==null;
+  $("#goBtn").disabled = waiting ? false : (busy || (live==null && n===0));
+  $("#goBtn").textContent = waiting ? "停止！" : live!=null ? "回首頁" : "開始抽獎";
+  $("#goBtn").classList.toggle("stop", !!waiting);
+  const done = live!=null && !busy;
+  $("#goBtn").classList.toggle("home", done);
+  $("#nextBtn").hidden = !done; $("#nextBtn").disabled = n===0;
+  $("#nextBtn").textContent = S.ui.count>1 ? `抽下 ${S.ui.count} 位` : "抽下一位";
+  $("#durChips").innerHTML = Object.entries(MODES).map(([k,m])=>`<button class="chip" data-dur="${k}" aria-pressed="${durMode()===k}">${m.l}</button>`).join("");
+}
+$("#drawRoles").onclick=e=>{const b=e.target.closest("[data-role]"); if(!b||busy) return; const r=b.dataset.role; const i=S.ui.roles.indexOf(r); i<0?S.ui.roles.push(r):S.ui.roles.splice(i,1); save(); render()};
+$("#noRepeat").onchange=e=>{S.ui.noRepeat=e.target.checked; save(); render()};
+function setCount(v){S.ui.count=Math.max(1,Math.min(50,parseInt(v)||1)); save(); renderDraw()}
+$("#minus").onclick=()=>setCount(S.ui.count-1); $("#plus").onclick=()=>setCount(S.ui.count+1); $("#count").onchange=e=>setCount(e.target.value);
+$("#sndBtn").onclick=()=>{S.ui.sound=!S.ui.sound; save(); if(!S.ui.sound) stopAll(); else if(bgmOn) resumeBgm(); renderDraw()};
+$("#fsBtn").onclick=()=>{const st=$("#stage"); (document.fullscreenElement?document.exitFullscreen():st.requestFullscreen?.())?.catch?.(()=>toast("此環境無法全螢幕，請改用瀏覽器 F11"))};
+$("#goBtn").onclick=go;
+$("#nextBtn").onclick=next;
+$("#durChips").onclick=e=>{const b=e.target.closest("[data-dur]"); if(!b) return; S.ui.dur=b.dataset.dur; save(); renderDraw()};
+document.addEventListener("keydown",e=>{ if(tab==="draw" && e.code==="Space" && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault(); (live!=null && !busy) ? next() : go()} });
+
+function go(){
+  if(ctl && ctl.stopT==null){ctl.stopT=performance.now(); renderDraw(); return}
+  if(busy) return;
+  if(live!=null){go_idle(); renderDraw(); return}
+  startDraw();
+}
+function next(){
+  if(ctl && ctl.stopT==null){ctl.stopT=performance.now(); renderDraw(); return}
+  if(busy) return;
+  if(!pool().length){toast("已經沒有可抽的人了"); return}
+  live=null; startDraw();
+}
+function startDraw(){
+  const p=pool(); if(!p.length) return;
+  let k=S.ui.count; if(k>p.length){toast(`可抽只剩 ${p.length} 人，本輪抽出 ${p.length} 人`); k=p.length}
+  const picks=shuffle(p).slice(0,k);
+  S.rounds.push({time:new Date().toISOString(), roles:S.ui.roles.slice(), slots:picks.map(x=>({id:x.id, gone:[]}))}); save();
+  live=S.rounds.length-1; showRound(true);
+}
+function slotHTML(s,i,P){const p=P[s.id];
+  return `<div class="slot rolling" data-i="${i}"><div class="sn">　</div><div class="sr">&nbsp;</div>${s.gone.length?`<div class="gone">不在場：${s.gone.map(g=>esc(P[g]?.name)).join("、")}</div>`:""}</div>`}
+function showRound(animate){
+  const r=S.rounds[live], P=byId(); busy=true; renderDraw(); render();
+  const body=$("#stageBody"); body.className="slots"+(r.slots.length===1?" one":"");
+  body.innerHTML=r.slots.map((s,i)=>slotHTML(s,i,P)).join("");
+  const names=pool(new Set()).map(x=>x.name).concat(r.slots.map(s=>P[s.id].name));
+  let left=r.slots.length;
+  plan(left); startRoll();
+  r.slots.forEach((s,i)=>roll(body.children[i], names, i, ()=>{ reveal(body.children[i], s, i, P); if(--left===0){busy=false; ctl=null; endRoll(); renderDraw(); render()} }));
+}
+const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function roll(el, names, i, done){
+  const sn=el.querySelector(".sn"), c=ctl;
+  (function tick(){const now=performance.now(); let delay=55;
+    if(c.stopT!=null && now>=c.stopT+c.gap*i){
+      const pr=(now-(c.stopT+c.gap*i))/c.D; if(pr>=1){el.classList.remove("near"); return done()}
+      el.classList.toggle("near", pr>.55); delay=Math.min(55+260*Math.pow(pr,2), Math.max(30,(1-pr)*c.D))}
+    let n=names[rnd(names.length)]; if(names.length>1) while(n===sn.textContent) n=names[rnd(names.length)];
+    sn.textContent=n; if(S.ui.sound && !AUD.roll) tickSound();
+    setTimeout(tick, delay)})();
+}
+function reveal(el, s, i, P){const p=P[s.id];
+  el.className="slot done"; el.querySelector(".sn").textContent=p.name;
+  el.querySelector(".sr").textContent=p.role+(p.id&&!String(p.id).startsWith("_")?" · "+p.id:"");
+  const b=document.createElement("button"); b.className="reb"; b.textContent="不在場，重抽"; b.dataset.confirm="確定不在場？再按一次重抽"; b.onclick=()=>redraw(i); el.appendChild(b);
+}
+function redraw(i){
+  if(busy) return; const r=S.rounds[live], s=r.slots[i], P=byId();
+  S.absent[s.id]=Date.now();
+  const cur=new Set(r.slots.map(x=>x.id)); const p=pool(cur);
+  if(!p.length){save(); toast("已沒有可補抽的人"); render(); return}
+  const n=p[rnd(p.length)]; s.gone.push(s.id); s.id=n.id; save();
+  toast(`${P[s.gone[s.gone.length-1]].name} 已移出抽獎池，補抽中…`);
+  busy=true; renderDraw();
+  const body=$("#stageBody"); const old=body.children[i]; const tmp=document.createElement("div"); tmp.innerHTML=slotHTML(s,i,P); const el=tmp.firstElementChild; body.replaceChild(el,old);
+  plan(1); ctl.gap=0; startRoll();
+  roll(el, p.map(x=>x.name).concat(P[s.id].name), 0, ()=>{reveal(el,s,i,P); busy=false; ctl=null; endRoll(); renderDraw(); render()});
+}
+/* sound */
+/* ---------- sound & music ---------- */
+const SLOTS=[
+  {k:"bgm", t:"等待時背景音樂", d:"循環播放，抽獎時自動淡出", def:"未設定（按上方「背景音樂」播放）"},
+  {k:"roll",t:"抽獎中音樂",     d:"名字滾動時循環播放",     def:"內建鼓聲"},
+  {k:"win", t:"揭曉音效",       d:"名字停下時播放一次",     def:"內建號角"}];
+const AUD={bgm:null,roll:null,win:null}, MNAME={bgm:"",roll:"",win:""};
+let bgmOn=false, ac, rollSynth=null, testing=null;
+const vol=()=>S.ui.vol??0.8;
+function ctx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume(); return ac}catch(e){return null}}
+function beep(f,d,v,type){const a=ctx(); if(!a) return; const t=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.type=type||"triangle"; o.frequency.value=f; g.gain.setValueAtTime(v*vol(),t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d)}
+function noise(d,v,hp){const a=ctx(); if(!a) return; const t=a.currentTime, b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate), x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=Math.random()*2-1;
+  const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); s.buffer=b; f.type="highpass"; f.frequency.value=hp; g.gain.setValueAtTime(v*vol(),t); g.gain.exponentialRampToValueAtTime(.0001,t+d); s.connect(f).connect(g).connect(a.destination); s.start(t)}
+function tickSound(){noise(.07,.22,1800); beep(180+rnd(40),.06,.08,"sine")}
+function fanfare(){noise(1.4,.22,4000); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,i===3?1.2:.3,.13,"sawtooth"),i*110)); setTimeout(()=>[523,659,784].forEach(f=>beep(f,1.1,.06,"triangle")),440)}
+function fade(a,to,ms,then){ if(!a) return; clearInterval(a._f); const from=a.volume, n=Math.max(1,ms/40); let i=0;
+  a._f=setInterval(()=>{i++; a.volume=Math.max(0,Math.min(1,from+(to-from)*i/n)); if(i>=n){clearInterval(a._f); then&&then()}},40)}
+function play(a,v){ if(!a) return Promise.resolve(); clearInterval(a._f); a.volume=v; return a.play().catch(()=>toast("瀏覽器擋下了播放，請再按一次"))}
+function stopAll(){Object.values(AUD).forEach(a=>{if(a){clearInterval(a._f); a.pause()}}); clearTimeout(testing)}
+function resumeBgm(){ if(!S.ui.sound||!bgmOn||!AUD.bgm||busy) return; AUD.bgm.volume=0; AUD.bgm.play().then(()=>fade(AUD.bgm,vol()*.7,1200)).catch(()=>{}) }
+function startRoll(){ if(!S.ui.sound) return; ctx();
+  if(AUD.bgm&&!AUD.bgm.paused) fade(AUD.bgm,0,400,()=>AUD.bgm.pause());
+  if(AUD.win) AUD.win.pause();
+  if(AUD.roll){AUD.roll.currentTime=0; play(AUD.roll,vol())} }
+function endRoll(){ if(AUD.roll&&!AUD.roll.paused) fade(AUD.roll,0,250,()=>AUD.roll.pause()); playWin() }
+function playWin(){ if(!S.ui.sound) return;
+  if(AUD.win){AUD.win.currentTime=0; play(AUD.win,vol()); AUD.win.onended=()=>resumeBgm(); setTimeout(()=>{ if(AUD.win.paused) resumeBgm() },15000)}
+  else {fanfare(); setTimeout(resumeBgm,3000)} }
+$("#bgmBtn").onclick=()=>{
+  if(!AUD.bgm){toast("請先在下方「抽獎音樂」選擇背景音樂檔"); return}
+  bgmOn=!bgmOn; if(bgmOn){ if(!S.ui.sound){S.ui.sound=true; save()} AUD.bgm.volume=0; AUD.bgm.play().then(()=>fade(AUD.bgm,vol()*.7,800)).catch(()=>{bgmOn=false; renderDraw()}) }
+  else fade(AUD.bgm,0,500,()=>AUD.bgm.pause());
+  renderDraw()};
+
+/* saved in IndexedDB so the files survive a refresh */
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("nephro-lottery-audio",1); r.onupgradeneeded=()=>r.result.createObjectStore("a"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbPut(k,v){const d=await idb(); return new Promise((res,rej)=>{const t=d.transaction("a","readwrite"), st=t.objectStore("a"); v==null?st.delete(k):st.put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error)})}
+async function idbGet(k){const d=await idb(); return new Promise((res,rej)=>{const r=d.transaction("a").objectStore("a").get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error)})}
+function setAudio(k,rec){ const old=AUD[k]; if(old){clearInterval(old._f); old.pause(); try{URL.revokeObjectURL(old.src)}catch(e){}}
+  AUD[k]=null; MNAME[k]="";
+  if(rec&&rec.blob){const a=new Audio(URL.createObjectURL(rec.blob)); a.loop=k!=="win"; a.preload="auto"; AUD[k]=a; MNAME[k]=rec.name}
+  if(k==="bgm"&&!AUD.bgm) bgmOn=false; renderDraw()}
+SLOTS.forEach(({k})=>idbGet(k).then(r=>r&&setAudio(k,r)).catch(()=>{}));
+
+function renderMusic(){
+  const el=$("#mlist"); if(!el) return;
+  if(!el.children.length) el.innerHTML=SLOTS.map(({k,t,d})=>`<div class="mrow"><div class="ml"><b>${t}</b><small>${d}</small></div><div class="mf" id="mf-${k}"></div>
+    <div class="mbtns"><label class="btn sm">選擇檔案<input type="file" accept="audio/*" data-slot="${k}" hidden></label><button class="btn sm" data-test="${k}">試聽</button><button class="btn sm danger" data-clear="${k}">移除</button></div></div>`).join("");
+  SLOTS.forEach(({k,def})=>{const f=$("#mf-"+k); f.textContent=MNAME[k]||def; f.className="mf"+(MNAME[k]?" set":""); el.querySelector(`[data-clear="${k}"]`).hidden=!MNAME[k]; el.querySelector(`[data-test="${k}"]`).hidden=(k==="bgm"&&!MNAME[k])});
+  $("#vol").value=Math.round(vol()*100); $("#volTxt").textContent=Math.round(vol()*100)+"%";
+}
+$("#mlist").addEventListener("change",e=>{const inp=e.target.closest("input[type=file]"); if(!inp) return; const f=inp.files[0], k=inp.dataset.slot; inp.value=""; if(!f) return;
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name)){toast("請選擇音訊檔（mp3、m4a、wav…）"); return}
+  const rec={name:f.name, blob:f}; setAudio(k,rec); toast(`已設定：${f.name}`);
+  idbPut(k,{name:f.name, blob:new Blob([f],{type:f.type})}).catch(()=>toast("音樂只在這次開啟有效，重新整理後需重新選擇"))});
+$("#mlist").addEventListener("click",e=>{
+  const c=e.target.closest("[data-clear]"); if(c){const k=c.dataset.clear; setAudio(k,null); idbPut(k,null).catch(()=>{}); toast("已移除，改用內建聲音"); return}
+  const t=e.target.closest("[data-test]"); if(!t) return; const k=t.dataset.test; stopAll(); bgmOn=false; ctx();
+  if(AUD[k]){AUD[k].currentTime=0; play(AUD[k],vol()); testing=setTimeout(()=>fade(AUD[k],0,600,()=>AUD[k].pause()),6000)}
+  else if(k==="roll"){const t0=performance.now(); (function tk(){const e=performance.now()-t0; if(e>2600) return fanfare(); tickSound(); setTimeout(tk,45+330*Math.pow(e/2600,2.6))})()}
+  else if(k==="win") fanfare();
+  renderDraw()});
+$("#vol").oninput=e=>{S.ui.vol=e.target.value/100; save(); $("#volTxt").textContent=e.target.value+"%";
+  if(AUD.bgm&&!AUD.bgm.paused) AUD.bgm.volume=vol()*.7; ["roll","win"].forEach(k=>{if(AUD[k]&&!AUD[k].paused) AUD[k].volume=vol()})};
+
+/* records */
+function fmtTime(iso){const d=new Date(iso); return d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}
+function renderRecords(){
+  const P=byId(); const n=winnersSet().size;
+  $("#recSum").textContent=S.rounds.length?`共 ${S.rounds.length} 輪，${n} 人中獎；被標記不在場 ${Object.keys(S.absent).length} 人`:"";
+  $("#undoBtn").disabled=!S.rounds.length||busy;
+  $("#rounds").innerHTML = S.rounds.length ? S.rounds.map((r,ri)=>`<div class="rd"><div class="rd-h"><b>第 ${ri+1} 輪</b><span>${fmtTime(r.time)} · ${r.slots.length} 人 · ${r.roles.length?esc(r.roles.join("、")):"全部職類"}</span></div>
+    <div class="wl">${r.slots.map(s=>`<span class="w">${s.gone.map(g=>`<s>${esc(P[g]?.name)}</s>`).join("")}<b>${esc(P[s.id]?.name)}</b> <small>${esc(P[s.id]?.role)}</small></span>`).join("")}</div></div>`).reverse().join("")
+    : `<div class="empty">還沒有抽獎紀錄。到「抽獎」分頁開始第一輪。</div>`;
+}
+function recRows(){const P=byId(), rows=[["輪次","時間","順位","員編","姓名","職類","備註"]];
+  S.rounds.forEach((r,ri)=>r.slots.forEach((s,si)=>{const p=P[s.id]||{}; rows.push([ri+1,new Date(r.time).toLocaleString("zh-TW"),si+1,p.id?.startsWith?.("_")?"":p.id,p.name,p.role,s.gone.length?"補抽（原抽中不在場："+s.gone.map(g=>P[g]?.name).join("、")+"）":""])})); return rows}
+const csv=rows=>"﻿"+rows.map(r=>r.map(c=>{c=String(c??""); return /[",\n]/.test(c)?`"${c.replace(/"/g,'""')}"`:c}).join(",")).join("\r\n");
+async function offer(filename, text){
+  try{ if(window.claude?.use){const d=await claude.use("downloads"); if(d){await d.save({filename,data:text}); toast("已匯出"); return}} }
+  catch(e){ if(e?.code==="declined") return; }
+  try{const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"})); a.download=filename; a.click(); toast("已匯出")}catch(e){toast("無法匯出，請改用「複製到剪貼簿」")}
+}
+const stamp=()=>new Date().toISOString().slice(0,10);
+$("#csvBtn").onclick=()=>offer(`旺年會中獎名單_${stamp()}.csv`, csv(recRows()));
+$("#copyBtn").onclick=()=>{const t=recRows().map(r=>r.join("\t")).join("\n"); navigator.clipboard?.writeText(t).then(()=>toast("已複製，可直接貼到 Excel"),()=>toast("無法複製，請改用匯出"))};
+$("#csvIn").onclick=()=>{const rows=[["員編","姓名","職類","狀態","報到時間"]]; S.people.forEach(p=>{const s=status(p); rows.push([p.id.startsWith("_")?"":p.id,p.name,p.role,s==="in"?"已報到":s==="away"?"不在場":"未報到",S.checked[p.id]?new Date(S.checked[p.id]).toLocaleTimeString("zh-TW"):""])}); offer(`旺年會報到名單_${stamp()}.csv`, csv(rows))};
+$("#undoBtn").addEventListener("click",()=>{ if(!S.rounds.length||busy) return; S.rounds.pop(); live=null; save(); go_idle(); toast("已刪除最後一輪"); render()});
+function go_idle(){live=null; const b=$("#stageBody"); b.className="idle"; b.innerHTML=`<div><div class="big">旺年好運</div><p>設定人數後按「開始抽獎」或空白鍵</p></div>`}
+
+/* setup */
+function parse(txt){
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); const out=[]; let auto=0;
+  lines.forEach((l,i)=>{const c=l.split(/\t|,|，/).map(x=>x.trim()).filter(x=>x!=="");
+    if(i===0 && c.some(x=>/姓名|名字|職類|員編/.test(x))) return;
+    let id,name,role;
+    if(c.length>=3){[id,name,role]=c} else if(c.length===2){ if(/^\w*\d+\w*$/.test(c[0])){[id,name]=c;role=""} else {[name,role]=c} } else {name=c[0];role=""}
+    if(!name) return; if(!id) id="_"+(++auto);
+    out.push({id:String(id),name,role:role||"未分類"})});
+  const seen=new Set(); out.forEach(p=>{while(seen.has(p.id)) p.id+="_"; seen.add(p.id)}); return out;
+}
+$("#paste").oninput=e=>{const p=parse(e.target.value); $("#pastePrev").textContent=p.length?`偵測到 ${p.length} 人，${[...new Set(p.map(x=>x.role))].length} 種職類`:""};
+$("#applyBtn").addEventListener("click",()=>{const p=parse($("#paste").value); if(!p.length){toast("請先貼上名單"); return} S=fresh(p,false); save(); go_idle(); $("#paste").value=""; $("#pastePrev").textContent=""; toast(`已套用 ${p.length} 人名單`); setTab("checkin")});
+$("#loadTest").addEventListener("click",()=>{S=testState(); save(); go_idle(); toast("已載入測試名單"); render()});
+$("#randIn").onclick=()=>{S.people.forEach(p=>{if(!S.absent[p.id]){ if(rnd(100)<85) S.checked[p.id]=S.checked[p.id]||Date.now(); else delete S.checked[p.id]}}); save(); toast("已隨機報到"); render()};
+$("#clearIn").addEventListener("click",()=>{S.checked={}; S.absent={}; save(); toast("已清除報到"); render()});
+$("#clearRec").addEventListener("click",()=>{S.rounds=[]; S.absent={}; save(); go_idle(); toast("已清除中獎紀錄"); render()});
+
+function render(){renderStats(); if(tab==="checkin") renderCheckin(); if(tab==="draw") renderDraw(); if(tab==="records") renderRecords()}
+render(); $("#q").focus();
+</script>
+</body></html>
