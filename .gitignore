@@ -4,3 +4,4 @@
 *.xls
 *名單*
 node_modules/
+.claude/

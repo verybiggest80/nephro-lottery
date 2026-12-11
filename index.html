@@ -121,7 +121,14 @@ h2{font-size:18px;margin:0 0 4px;text-wrap:balance}
 .stepper input{width:70px;height:40px;text-align:center;font-size:20px;font-weight:700;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .switch{display:flex;gap:8px;align-items:center}
 .switch input{width:18px;height:18px;accent-color:var(--accent)}
-.card.music{grid-column:1/-1}
+.music{grid-column:1/-1}
+.music>summary{list-style:none;cursor:pointer;width:40px;height:40px;margin-left:auto;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted)}
+.music>summary::-webkit-details-marker{display:none}
+.music>summary:hover{color:var(--ink)}
+.music>summary svg{width:20px;height:20px;transition:transform .3s}
+.music[open]>summary{color:var(--accent);border-color:var(--accent)}
+.music[open]>summary svg{transform:rotate(60deg)}
+.music>.card{margin-top:10px}
 .mlist{display:grid;gap:8px}
 .mrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
@@ -209,7 +216,6 @@ textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:
       <div class="chips" id="animChips"></div>
       <h3>滾動時間</h3>
       <div class="chips" id="durChips"></div>
-      <p class="hint">「手動控制」：動畫會一直跑，主持人按「停止！」或空白鍵後 1–2 秒揭曉。</p>
     </div>
     <div class="card">
       <h3>抽獎資格（職類）</h3>
@@ -217,16 +223,17 @@ textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:
       <p class="hint">未選任何職類時，全部職類皆可抽。</p>
     </div>
     <div class="card">
-      <h3>規則</h3>
       <label class="switch"><input type="checkbox" id="noRepeat" checked> 已中獎者不再抽</label>
-      <p class="hint">抽中的人不在場時，按名字下方的「不在場，重抽」，該人會移出抽獎池並立即補抽一位。</p>
     </div>
-    <div class="card music">
-      <h3>抽獎音樂</h3>
-      <div class="mlist" id="mlist"></div>
-      <label class="vol" for="vol">音量 <input type="range" id="vol" min="0" max="100" step="5"> <span class="num" id="volTxt"></span></label>
-      <p class="hint">支援 mp3、m4a、wav 等音訊檔。選好的音樂會存在這台電腦的瀏覽器，重新整理後仍在。沒選檔案時使用內建鼓聲與號角。</p>
-    </div>
+    <details class="music" id="musicSet">
+      <summary aria-label="抽獎音樂設定" title="抽獎音樂設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></summary>
+      <div class="card">
+        <h3>抽獎音樂</h3>
+        <div class="mlist" id="mlist"></div>
+        <label class="vol" for="vol">音量 <input type="range" id="vol" min="0" max="100" step="5"> <span class="num" id="volTxt"></span></label>
+        <p class="hint">支援 mp3、m4a、wav 等音訊檔。選好的音樂會存在這台電腦的瀏覽器，重新整理後仍在。沒選檔案時使用內建鼓聲與號角。</p>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -246,7 +253,7 @@ textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:
 <!-- 名單設定 -->
 <section id="tab-setup" hidden>
   <div style="display:grid;gap:18px;max-width:820px">
-    <div class="notice" id="testNotice" hidden>目前使用的是 120 人<strong>虛構測試名單</strong>，並已模擬部分人員報到，方便直接試抽。正式使用前，請貼上真實名單並按「套用名單」。</div>
+    <div class="notice" id="testNotice" hidden>目前使用的是 120 人<strong>虛構測試名單</strong>，所有人預設已報到，可以直接試抽。正式使用前，請貼上真實名單並按「套用名單」。</div>
     <div class="card">
       <h3>貼上名單</h3>
       <p class="hint">可直接從 Excel 複製三欄貼上：<b>員編、姓名、職類</b>（一人一行）。也接受只有「姓名、職類」或只有「姓名」。第一行若是標題會自動略過。</p>
@@ -276,11 +283,11 @@ textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:
 const TEST = [["100266", "游振宇", "主治醫師"], ["100707", "顏信宏", "主治醫師"], ["100852", "張世豪", "主治醫師"], ["101721", "王承恩", "主治醫師"], ["101763", "何瑋婷", "主治醫師"], ["102269", "林慧敏", "主治醫師"], ["102303", "劉芷瑄", "主治醫師"], ["103303", "趙俊傑", "主治醫師"], ["105101", "邱承恩", "主治醫師"], ["105390", "黃冠廷", "主治醫師"], ["105976", "陳芷瑄", "主治醫師"], ["106043", "柯翊婷", "主治醫師"], ["106525", "何惠如", "住院醫師"], ["106547", "林淑芬", "住院醫師"], ["106822", "賴宛蓉", "住院醫師"], ["106826", "羅宥辰", "住院醫師"], ["107357", "楊姿穎", "住院醫師"], ["107731", "顏芷瑄", "住院醫師"], ["107906", "黃昱廷", "住院醫師"], ["108096", "林皓宇", "住院醫師"], ["108554", "施嘉玲", "住院醫師"], ["109333", "張瑋婷", "住院醫師"], ["109433", "賴玉琪", "住院醫師"], ["109920", "林威廷", "住院醫師"], ["112096", "盧文彬", "住院醫師"], ["113196", "許郁婷", "住院醫師"], ["113373", "簡筱涵", "住院醫師"], ["113877", "簡郁婷", "住院醫師"], ["114733", "陳冠宇", "專科護理師"], ["114814", "王志明", "專科護理師"], ["115102", "陳惠如", "專科護理師"], ["115824", "廖玉琪", "專科護理師"], ["116549", "羅雅婷", "專科護理師"], ["116583", "陳振宇", "專科護理師"], ["117050", "李文彬", "專科護理師"], ["117062", "劉慧敏", "專科護理師"], ["117146", "林立偉", "病房護理師"], ["117731", "洪書豪", "病房護理師"], ["118924", "林昱廷", "病房護理師"], ["118948", "鄭育誠", "病房護理師"], ["119109", "陳怡君", "病房護理師"], ["119244", "郭婕妤", "病房護理師"], ["119392", "蘇心怡", "病房護理師"], ["120260", "廖柏翰", "病房護理師"], ["120350", "趙家豪", "病房護理師"], ["120693", "劉素貞", "病房護理師"], ["120852", "曾振宇", "病房護理師"], ["121037", "蘇柏宇", "病房護理師"], ["122408", "陳信宏", "病房護理師"], ["122884", "鄭威廷", "病房護理師"], ["123472", "施珮甄", "病房護理師"], ["123688", "柯婉婷", "病房護理師"], ["123925", "王育誠", "病房護理師"], ["124272", "鄭宥辰", "病房護理師"], ["124764", "陳文彬", "病房護理師"], ["126132", "林柏翰", "病房護理師"], ["126193", "戴映彤", "病房護理師"], ["126234", "吳立偉", "病房護理師"], ["126442", "林筱涵", "病房護理師"], ["126450", "楊宗翰", "病房護理師"], ["127622", "鄭筱涵", "病房護理師"], ["127665", "潘映彤", "病房護理師"], ["127770", "陳品妤", "病房護理師"], ["127981", "黃俊傑", "病房護理師"], ["128003", "施信宏", "病房護理師"], ["128241", "李芷瑄", "病房護理師"], ["128481", "高若琳", "病房護理師"], ["128557", "游柏翰", "病房護理師"], ["128834", "翁惠如", "病房護理師"], ["129007", "游惠如", "病房護理師"], ["129568", "洪宛蓉", "病房護理師"], ["129782", "潘品妤", "病房護理師"], ["130036", "陳珮瑜", "透析室護理師"], ["130079", "張素貞", "透析室護理師"], ["130092", "洪品妤", "透析室護理師"], ["130130", "張心怡", "透析室護理師"], ["130316", "張育誠", "透析室護理師"], ["130682", "林婕妤", "透析室護理師"], ["130862", "莊柏翰", "透析室護理師"], ["130904", "廖冠宇", "透析室護理師"], ["131484", "許佩珊", "透析室護理師"], ["131504", "郭志明", "透析室護理師"], ["131695", "張淑芬", "透析室護理師"], ["131922", "林宜庭", "透析室護理師"], ["132181", "陳瑋婷", "透析室護理師"], ["132231", "胡珮甄", "透析室護理師"], ["132271", "羅瑋婷", "透析室護理師"], ["132280", "翁家豪", "透析室護理師"], ["132681", "陳雅婷", "透析室護理師"], ["132766", "張冠宇", "透析室護理師"], ["132992", "陳怡君", "透析室護理師"], ["133032", "孫若琳", "透析室護理師"], ["133284", "李凱翔", "透析室護理師"], ["133606", "蔡明哲", "透析室護理師"], ["133642", "廖冠廷", "透析室護理師"], ["133716", "陳靜宜", "透析室護理師"], ["133758", "李品妤", "透析室護理師"], ["133862", "郭育誠", "透析室護理師"], ["134046", "孫柏宇", "透析室護理師"], ["134368", "林雅雯", "透析室護理師"], ["134389", "詹婕妤", "透析室護理師"], ["134483", "魏宜庭", "透析室護理師"], ["135362", "王映彤", "個案管理師"], ["135858", "李瑞芬", "個案管理師"], ["136001", "陳亭妤", "個案管理師"], ["136023", "李姿穎", "個案管理師"], ["136436", "翁書豪", "個案管理師"], ["136574", "梁文彬", "個案管理師"], ["136633", "蕭淑芬", "透析技術員"], ["136658", "郭雅婷", "透析技術員"], ["136786", "謝美玲", "透析技術員"], ["137062", "林家豪", "透析技術員"], ["137623", "莊宗翰", "透析技術員"], ["137817", "林宗翰", "行政助理"], ["137942", "林佳穎", "行政助理"], ["138485", "鄭皓宇", "行政助理"], ["138538", "廖信宏", "行政助理"], ["139242", "洪惠如", "行政助理"], ["139432", "吳郁婷", "行政助理"], ["139489", "黃瑋婷", "行政助理"]];
 const KEY = "nephro-lottery-v1";
 let S;
-function fresh(people, isTest){return {people, isTest:!!isTest, checked:{}, absent:{}, rounds:[], ui:{count:1, roles:[], noRepeat:true, sound:true}}}
+// Everyone starts checked in; people who are not there get unchecked or use「不在場，重抽」.
+function fresh(people, isTest){const t=Date.now(); return {people, isTest:!!isTest, checked:Object.fromEntries(people.map(p=>[p.id,t])), absent:{}, rounds:[], ui:{count:1, roles:[], noRepeat:true, sound:true}}}
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
 function load(){try{const t=localStorage.getItem(KEY); if(t){const o=JSON.parse(t); if(o&&Array.isArray(o.people)) return o}}catch(e){} return null}
-function testState(){const s=fresh(TEST.map(([id,name,role])=>({id,name,role})), true);
-  s.people.forEach((p,i)=>{ if(rnd(100)<85) s.checked[p.id]=Date.now() }); return s}
+function testState(){return fresh(TEST.map(([id,name,role])=>({id,name,role})), true)}
 
 /* fair randomness */
 function rnd(n){const a=new Uint32Array(1), lim=Math.floor(0x100000000/n)*n; do{crypto.getRandomValues(a)}while(a[0]>=lim); return a[0]%n}
@@ -570,7 +577,7 @@ function playWin(){ if(!S.ui.sound) return;
   if(AUD.win){AUD.win.currentTime=0; play(AUD.win,vol()); AUD.win.onended=()=>resumeBgm(); setTimeout(()=>{ if(AUD.win.paused) resumeBgm() },15000)}
   else {fanfare(); setTimeout(resumeBgm,3000)} }
 $("#bgmBtn").onclick=()=>{
-  if(!AUD.bgm){toast("請先在下方「抽獎音樂」選擇背景音樂檔"); return}
+  if(!AUD.bgm){$("#musicSet").open=true; toast("請先在下方的音樂設定選擇背景音樂檔"); return}
   bgmOn=!bgmOn; if(bgmOn){ if(!S.ui.sound){S.ui.sound=true; save()} AUD.bgm.volume=0; AUD.bgm.play().then(()=>fade(AUD.bgm,vol()*.7,800)).catch(()=>{bgmOn=false; renderDraw()}) }
   else fade(AUD.bgm,0,500,()=>AUD.bgm.pause());
   renderDraw()};
