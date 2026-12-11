@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><title>腎臟科旺年會抽獎</title>
+<meta name="claude:search" content="尾牙、旺年會用的抽獎工具。先替到場的人報到，再在深色舞台上抽出中獎者；抽獎時彩球會從腎絲球流經腎小管，中獎球從集尿管排出。可設定抽出人數、職類、滾動時間與音樂，並匯出中獎名單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
@@ -92,6 +93,11 @@ h2{font-size:18px;margin:0 0 4px;text-wrap:balance}
 .slot.done{border-color:var(--stage-gold);box-shadow:0 0 0 1px var(--stage-gold) inset,0 0 40px rgba(233,189,91,.18)}
 .slot.done .sn{color:var(--stage-gold)}
 .slot.done{animation:pop .7s ease-out}
+.neph{flex:1;display:flex;flex-direction:column;gap:4px;min-height:0}
+.neph canvas{display:block;width:100%;height:min(56vw,58vh)}
+.stage:fullscreen .neph canvas{height:70vh}
+.neph .cap{text-align:center;color:var(--stage-muted);font-size:clamp(16px,2vw,22px);min-height:1.6em}
+.neph .cap b{color:var(--stage-ink);font-family:var(--f-display);font-size:1.2em;letter-spacing:.06em}
 @keyframes pop{0%{transform:scale(1.08);box-shadow:0 0 0 2px var(--stage-gold) inset,0 0 90px rgba(233,189,91,.55)}100%{transform:scale(1)}}
 .slot.near .sn{color:var(--stage-ink);text-shadow:0 0 24px rgba(233,189,91,.45)}
 .slot.near{border-color:rgba(233,189,91,.7)}
@@ -199,9 +205,11 @@ textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:
     <div class="card">
       <h3>本輪抽出人數</h3>
       <div class="stepper"><button id="minus" aria-label="減少">−</button><input id="count" class="num" type="number" min="1" max="50" value="1"><button id="plus" aria-label="增加">＋</button></div>
+      <h3>抽獎動畫</h3>
+      <div class="chips" id="animChips"></div>
       <h3>滾動時間</h3>
       <div class="chips" id="durChips"></div>
-      <p class="hint">「手動控制」：名字會一直轉，主持人按「停止！」或空白鍵後約 1 秒揭曉。</p>
+      <p class="hint">「手動控制」：動畫會一直跑，主持人按「停止！」或空白鍵後 1–2 秒揭曉。</p>
     </div>
     <div class="card">
       <h3>抽獎資格（職類）</h3>
@@ -348,8 +356,9 @@ const MODES={short:{t:3000,D:800,l:"3 秒"},mid:{t:6000,D:1000,l:"6 秒"},manual
 const durMode=()=>MODES[S.ui.dur]?S.ui.dur:"mid";
 // The host picks the length on purpose, so the OS "reduce motion" setting does not shorten it.
 function plan(total){const m=MODES[durMode()];
-  const D=m.D, gap=total>1?Math.min(400,1600/total):0;
-  const stopT = m.t==null ? null : performance.now()+Math.max(500, m.t-D-gap*(total-1));
+  const D=animMode()==="nephron"?NEPH_TW:m.D, gap=total>1?Math.min(400,1600/total):0;
+  const tail=animMode()==="nephron"?550:0; // ball flies to the tray before the names show
+  const stopT = m.t==null ? null : performance.now()+Math.max(500, m.t-D-gap*(total-1)-tail);
   ctl={stopT,D,gap}; renderDraw()}
 function renderDraw(){
   $("#count").value=S.ui.count; $("#noRepeat").checked=S.ui.noRepeat;
@@ -359,12 +368,13 @@ function renderDraw(){
   $("#roundLbl").innerHTML = live!=null ? `第 ${live+1} 輪` : `第 ${S.rounds.length+1} 輪<small>${S.ui.roles.length?esc(S.ui.roles.join("、")):"全部職類"}</small>`;
   const waiting = ctl && ctl.stopT==null;
   $("#goBtn").disabled = waiting ? false : (busy || (live==null && n===0));
-  $("#goBtn").textContent = waiting ? "停止！" : live!=null ? "回首頁" : "開始抽獎";
+  $("#goBtn").textContent = waiting ? "停止！" : busy ? "抽獎中…" : live!=null ? "回首頁" : "開始抽獎";
   $("#goBtn").classList.toggle("stop", !!waiting);
   const done = live!=null && !busy;
   $("#goBtn").classList.toggle("home", done);
   $("#nextBtn").hidden = !done; $("#nextBtn").disabled = n===0;
   $("#nextBtn").textContent = S.ui.count>1 ? `抽下 ${S.ui.count} 位` : "抽下一位";
+  $("#animChips").innerHTML = [["nephron","腎元彩球"],["names","名字滾動"]].map(([k,l])=>`<button class="chip" data-anim="${k}" aria-pressed="${animMode()===k}">${l}</button>`).join("");
   $("#durChips").innerHTML = Object.entries(MODES).map(([k,m])=>`<button class="chip" data-dur="${k}" aria-pressed="${durMode()===k}">${m.l}</button>`).join("");
 }
 $("#drawRoles").onclick=e=>{const b=e.target.closest("[data-role]"); if(!b||busy) return; const r=b.dataset.role; const i=S.ui.roles.indexOf(r); i<0?S.ui.roles.push(r):S.ui.roles.splice(i,1); save(); render()};
@@ -375,6 +385,7 @@ $("#sndBtn").onclick=()=>{S.ui.sound=!S.ui.sound; save(); if(!S.ui.sound) stopAl
 $("#fsBtn").onclick=()=>{const st=$("#stage"); (document.fullscreenElement?document.exitFullscreen():st.requestFullscreen?.())?.catch?.(()=>toast("此環境無法全螢幕，請改用瀏覽器 F11"))};
 $("#goBtn").onclick=go;
 $("#nextBtn").onclick=next;
+$("#animChips").onclick=e=>{const b=e.target.closest("[data-anim]"); if(!b||busy) return; S.ui.anim=b.dataset.anim; save(); renderDraw()};
 $("#durChips").onclick=e=>{const b=e.target.closest("[data-dur]"); if(!b) return; S.ui.dur=b.dataset.dur; save(); renderDraw()};
 document.addEventListener("keydown",e=>{ if(tab==="draw" && e.code==="Space" && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault(); (live!=null && !busy) ? next() : go()} });
 
@@ -406,8 +417,102 @@ function showRound(animate){
   const names=pool(new Set()).map(x=>x.name).concat(r.slots.map(s=>P[s.id].name));
   let left=r.slots.length;
   plan(left); startRoll();
+  if(animMode()==="nephron"){
+    body.className="neph";
+    nephron(body, names, r.slots.length, ()=>{
+      body.className="slots"+(r.slots.length===1?" one":""); body.innerHTML=r.slots.map((s,i)=>slotHTML(s,i,P)).join("");
+      const n=r.slots.length; r.slots.forEach((s,i)=>setTimeout(()=>{ reveal(body.children[i], s, i, P);
+        if(i===n-1){busy=false; ctl=null; endRoll(); renderDraw(); render()} }, i*150));
+    });
+    return;
+  }
   r.slots.forEach((s,i)=>roll(body.children[i], names, i, ()=>{ reveal(body.children[i], s, i, P); if(--left===0){busy=false; ctl=null; endRoll(); renderDraw(); render()} }));
 }
+/* ---------- 腎元彩球動畫：球從入球小動脈進腎絲球，經腎小管，大多被再吸收，中獎球從集尿管排出 ---------- */
+const animMode=()=>S.ui.anim==="names"?"names":"nephron";
+const NEPH_TW=1000; // a winner ball's trip through the tubule, ms
+const NEPH = (()=>{
+  function spline(pts,seg){const o=[]; for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+      for(let t=0;t<seg;t++){const u=t/seg,u2=u*u,u3=u2*u,f=j=>.5*(2*p1[j]+(-p0[j]+p2[j])*u+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*u2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*u3); o.push([f(0),f(1)])}}
+    o.push(pts[pts.length-1]); return o}
+  function track(pts){const L=[0]; for(let i=1;i<pts.length;i++) L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+    const tot=L[L.length-1];
+    return {pts, at(f){f=Math.max(0,Math.min(1,f)); const d=f*tot; let lo=0,hi=L.length-1; while(hi-lo>1){const m=(lo+hi)>>1; L[m]<d?lo=m:hi=m}
+      const k=(d-L[lo])/((L[hi]-L[lo])||1), a=pts[lo], b=pts[hi]; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, Math.atan2(b[1]-a[1],b[0]-a[0])]}}}
+  const G=[190,215], R=92;
+  const tube=track(spline([[278,240],[322,180],[352,252],[392,166],[428,246],[458,176],[478,262],[482,380],[486,474],[514,522],[548,480],[552,380],[556,268],[566,196],[604,150],[640,214],[680,142],[718,206],[756,150],[798,138],[828,178],[834,300],[838,420],[842,536]],10));
+  const aff=track(spline([[-30,345],[50,322],[110,296],[150,262]],12));
+  const eff=spline([[150,168],[100,130],[40,104],[-30,92]],12);
+  return {G,R,tube,aff,eff};
+})();
+const BALL_COLORS=["#e8475b","#f2b134","#3fa7d6","#59c36a","#9b6ad6","#ff8a3d","#f06fb0","#36c2b4"];
+
+function nephron(host, names, k, done){
+  host.innerHTML=`<canvas aria-label="腎元抽獎動畫：彩球通過腎絲球與腎小管"></canvas><div class="cap" aria-live="off">&nbsp;</div>`;
+  const cv=host.querySelector("canvas"), cap=host.querySelector(".cap"), g=cv.getContext("2d"), c=ctl;
+  const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const orbit=()=>({st:"orbit", rr:rand(10,62), a:rand(0,6.28), w:rand(1.4,3.2)*(Math.random()<.5?-1:1)});
+  const decoys=Array.from({length:30},()=>Object.assign(orbit(),{col:pick(BALL_COLORS)}));
+  const wins=Array.from({length:k},(_,i)=>Object.assign(orbit(),{col:pick(BALL_COLORS), win:true, i}));
+  const tray=i=>{const cols=k>6?3:2, sz=k>12?26:36; return [905+(i%cols)*sz, 110+Math.floor(i/cols)*sz]};
+  let last=performance.now(), nextEmit=last, finished=false, W=0, H=0;
+  function emitGap(now){ if(c.stopT==null||now<c.stopT) return 140; return 140+Math.min(700,(now-c.stopT)*.5) }
+  function step(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    const endOf=i=>c.stopT==null?Infinity:c.stopT+c.D+c.gap*i;
+    // winners: released so they reach the end of the collecting duct exactly at their end time
+    wins.forEach(b=>{ const end=endOf(b.i);
+      if(b.st==="orbit" && now>=end-NEPH_TW){b.st="tube"; b.t0=end-NEPH_TW}
+      if(b.st==="tube" && now>=end){b.st="fly"; b.t0=end; if(S.ui.sound&&!AUD.roll) beep(880,.25,.12,"sine")}
+      if(b.st==="fly" && now>=b.t0+400) b.st="tray"});
+    const allReleased=wins.every(b=>b.st!=="orbit");
+    if(!allReleased && now>=nextEmit){ const free=decoys.filter(d=>d.st==="orbit"); if(free.length){const d=pick(free); d.st="tube"; d.t0=now; d.dur=rand(1.3,1.8)*NEPH_TW; d.out=rand(.1,.85);
+        cap.innerHTML=c.stopT!=null&&now>=c.stopT?"即將排出…":`過濾中：<b>${esc(pick(names))}</b>`; if(S.ui.sound&&!AUD.roll) tickSound()}
+      nextEmit=now+emitGap(now)}
+    if(allReleased) cap.textContent="通過腎小管…";
+    decoys.forEach(d=>{
+      if(d.st==="tube" && (now-d.t0)/d.dur>=d.out){d.st="reab"; d.t0=now}
+      if(d.st==="reab" && now-d.t0>380){d.st="in"; d.t0=now}
+      if(d.st==="in" && now-d.t0>650) Object.assign(d,orbit())});
+    [...decoys,...wins].forEach(b=>{if(b.st==="orbit") b.a+=b.w*dt});
+    const lastEnd=endOf(k-1);
+    if(!finished && wins.every(b=>b.st==="tray") && now>=lastEnd+400+150){finished=true; done(); return}
+    draw(now);
+    requestAnimationFrame(step);
+  }
+  function pos(b,now){ const N=NEPH;
+    if(b.st==="orbit") return [N.G[0]+Math.cos(b.a)*b.rr, N.G[1]+Math.sin(b.a)*b.rr, 1];
+    if(b.st==="in"){const p=N.aff.at((now-b.t0)/650); return [p[0],p[1],1]}
+    if(b.st==="tube"){const f=b.win?(now-b.t0)/NEPH_TW:(now-b.t0)/b.dur; const p=N.tube.at(f); return [p[0],p[1],1]}
+    if(b.st==="reab"){const p=N.tube.at(b.out), q=(now-b.t0)/380, n=p[2]+Math.PI/2; return [p[0]+Math.cos(n)*28*q, p[1]+Math.sin(n)*28*q, 1-q]}
+    const [tx,ty]=tray(b.i);
+    if(b.st==="fly"){const q=Math.min(1,(now-b.t0)/400), e=1-Math.pow(1-q,3), sx=842, sy=548; return [sx+(tx-sx)*e, sy+(ty-sy)*e-Math.sin(q*Math.PI)*120, 1]}
+    return [tx,ty,1];
+  }
+  function ball(x,y,r,col,a,glow){ g.globalAlpha=Math.max(0,a);
+    if(glow){g.shadowColor="rgba(243,207,116,.9)"; g.shadowBlur=22}
+    const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r); gr.addColorStop(0,"#fff"); gr.addColorStop(.25,col); gr.addColorStop(1,shade(col));
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill(); g.shadowBlur=0; g.globalAlpha=1}
+  function shade(h){const n=parseInt(h.slice(1),16); return `rgb(${(n>>16)*.45|0},${(n>>8&255)*.45|0},${(n&255)*.45|0})`}
+  function stroke(pts,w,col){g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.lineWidth=w; g.strokeStyle=col; g.lineCap="round"; g.lineJoin="round"; g.stroke()}
+  function draw(now){
+    const dpr=window.devicePixelRatio||1, cw=cv.clientWidth, ch=cv.clientHeight;
+    if(cw!==W||ch!==H){W=cw;H=ch; cv.width=cw*dpr; cv.height=ch*dpr}
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const s=Math.min(W/1000,H/580); g.translate((W-1000*s)/2,(H-580*s)/2); g.scale(s,s);
+    const N=NEPH;
+    stroke(N.aff.pts,30,"rgba(200,52,75,.55)"); stroke(N.aff.pts,20,"#2b0d13");
+    stroke(N.eff,22,"rgba(200,52,75,.4)"); stroke(N.eff,13,"#2b0d13");
+    stroke(N.tube.pts,34,"rgba(233,189,91,.4)"); stroke(N.tube.pts,24,"#1b0f12");
+    g.beginPath(); g.arc(N.G[0],N.G[1],N.R,0,6.283); g.fillStyle="rgba(233,189,91,.06)"; g.fill(); g.lineWidth=3; g.strokeStyle="rgba(233,189,91,.75)"; g.stroke();
+    for(let j=0;j<8;j++){const a=j/8*6.283+.3; g.beginPath(); g.arc(N.G[0]+Math.cos(a)*40,N.G[1]+Math.sin(a)*40,24,0,6.283); g.lineWidth=5; g.strokeStyle="rgba(232,71,91,.35)"; g.stroke()}
+    [...decoys,...wins].filter(b=>b.st==="orbit").forEach(b=>{const p=pos(b,now); ball(p[0],p[1],8,b.col,.9,false)});
+    decoys.filter(b=>b.st!=="orbit").forEach(b=>{const p=pos(b,now); ball(p[0],p[1],8,b.col,p[2],false)});
+    wins.filter(b=>b.st!=="orbit").forEach(b=>{const p=pos(b,now), out=b.st==="fly"||b.st==="tray"; ball(p[0],p[1],out?14:9,out?"#f3cf74":b.col,1,out)});
+  }
+  requestAnimationFrame(t=>{last=t; nextEmit=t; step(t)});
+}
+
 const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function roll(el, names, i, done){
   const sn=el.querySelector(".sn"), c=ctl;

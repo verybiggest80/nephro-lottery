@@ -1,0 +1,6 @@
+# 避免把真實名單或匯出檔案 commit 進公開 repo
+*.csv
+*.xlsx
+*.xls
+*名單*
+node_modules/
