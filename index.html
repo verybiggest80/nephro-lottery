@@ -245,6 +245,7 @@ textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:
       <button class="btn" id="copyBtn">複製到剪貼簿</button>
       <button class="btn" id="csvBtn">匯出 Excel (CSV)</button>
       <button class="btn danger" id="undoBtn" data-confirm="確定刪除最後一輪？">復原上一輪</button>
+      <button class="btn danger" id="clearRecBtn" data-confirm="確定清除所有中獎紀錄？">清除中獎紀錄</button>
     </div>
   </div>
   <div class="rounds" id="rounds"></div>
@@ -618,7 +619,7 @@ function fmtTime(iso){const d=new Date(iso); return d.toLocaleTimeString("zh-TW"
 function renderRecords(){
   const P=byId(); const n=winnersSet().size;
   $("#recSum").textContent=S.rounds.length?`共 ${S.rounds.length} 輪，${n} 人中獎；被標記不在場 ${Object.keys(S.absent).length} 人`:"";
-  $("#undoBtn").disabled=!S.rounds.length||busy;
+  $("#undoBtn").disabled=!S.rounds.length||busy; $("#clearRecBtn").disabled=!S.rounds.length||busy;
   $("#rounds").innerHTML = S.rounds.length ? S.rounds.map((r,ri)=>`<div class="rd"><div class="rd-h"><b>第 ${ri+1} 輪</b><span>${fmtTime(r.time)} · ${r.slots.length} 人 · ${r.roles.length?esc(r.roles.join("、")):"全部職類"}</span></div>
     <div class="wl">${r.slots.map(s=>`<span class="w">${s.gone.map(g=>`<s>${esc(P[g]?.name)}</s>`).join("")}<b>${esc(P[s.id]?.name)}</b> <small>${esc(P[s.id]?.role)}</small></span>`).join("")}</div></div>`).reverse().join("")
     : `<div class="empty">還沒有抽獎紀錄。到「抽獎」分頁開始第一輪。</div>`;
@@ -654,7 +655,9 @@ $("#applyBtn").addEventListener("click",()=>{const p=parse($("#paste").value); i
 $("#loadTest").addEventListener("click",()=>{S=testState(); save(); go_idle(); toast("已載入測試名單"); render()});
 $("#randIn").onclick=()=>{S.people.forEach(p=>{if(!S.absent[p.id]){ if(rnd(100)<85) S.checked[p.id]=S.checked[p.id]||Date.now(); else delete S.checked[p.id]}}); save(); toast("已隨機報到"); render()};
 $("#clearIn").addEventListener("click",()=>{S.checked={}; S.absent={}; save(); toast("已清除報到"); render()});
-$("#clearRec").addEventListener("click",()=>{S.rounds=[]; S.absent={}; save(); go_idle(); toast("已清除中獎紀錄"); render()});
+function clearRecords(){ if(busy) return; S.rounds=[]; S.absent={}; save(); go_idle(); toast("已清除中獎紀錄"); render()}
+$("#clearRec").addEventListener("click",clearRecords);
+$("#clearRecBtn").addEventListener("click",clearRecords);
 
 function render(){renderStats(); if(tab==="checkin") renderCheckin(); if(tab==="draw") renderDraw(); if(tab==="records") renderRecords()}
 render(); $("#q").focus();
